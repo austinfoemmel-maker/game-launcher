@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML Viewer</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial, sans-serif;
+  background:#f5f5f5;
+  color:#222;
+}
+
+/* Top bar */
+.topbar {
+  height:45px;
+  background:#eaeaea;
+  display:flex;
+  align-items:center;
+  padding:0 10px;
+  gap:10px;
+  border-bottom:1px solid #ccc;
+}
+
+button {
+  padding:6px 10px;
+  border:1px solid #ccc;
+  background:white;
+  cursor:pointer;
+}
+
+button:hover {
+  background:#ddd;
+}
+
+/* Layout */
+.container {
+  display:flex;
+  height:calc(100vh - 45px);
+}
+
+/* Editor */
+.editor {
+  width:50%;
+  border-right:1px solid #ccc;
+}
+
+textarea {
+  width:100%;
+  height:100%;
+  border:none;
+  padding:10px;
+  resize:none;
+  outline:none;
+  font-family: monospace;
+}
+
+/* Preview */
+.preview {
+  width:50%;
+  position:relative;
+}
+
+iframe {
+  width:100%;
+  height:100%;
+  border:none;
+  background:white;
+}
+
+/* Full preview mode */
+.full .editor {
+  display:none;
+}
+
+.full .preview {
+  width:100%;
+}
+
+/* Mobile */
+@media (max-width:700px){
+  .container {
+    flex-direction:column;
+  }
+  .editor, .preview {
+    width:100%;
+    height:50%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+  <button onclick="runCode()">Run</button>
+  <button onclick="reloadGame()">Reload</button>
+  <button onclick="togglePreview()">Preview Mode</button>
+  <button onclick="openFile()">Open File</button>
+  <button onclick="downloadCode()">Export</button>
+</div>
+
+<div class="container" id="layout">
+
+  <div class="editor">
+    <textarea id="code"><!DOCTYPE html>
+<html>
+<body>
+<h1>HTML Viewer</h1>
+<p>Load a game or edit code.</p>
+</body>
+</html></textarea>
+  </div>
+
+  <div class="preview">
+    <iframe id="frame" sandbox="allow-scripts allow-same-origin"></iframe>
+  </div>
+
+</div>
+
+<script>
+const editor = document.getElementById("code");
+const frame = document.getElementById("frame");
+const layout = document.getElementById("layout");
+
+/* Run (optimized) */
+function runCode() {
+  const doc = frame.contentDocument;
+  doc.open();
+  doc.write(editor.value);
+  doc.close();
+}
+
+/* Hard reload (important for games) */
+function reloadGame() {
+  const src = frame.src;
+  frame.src = "about:blank";
+  setTimeout(() => {
+    runCode();
+  }, 50);
+}
+
+/* File open */
+function openFile() {
+  const input = document.createElement("input");
+  input.type = "file";
+  input.accept = ".html";
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      editor.value = e.target.result;
+      runCode();
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+/* Export */
+function downloadCode() {
+  const blob = new Blob([editor.value], {type:"text/html"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "project.html";
+  a.click();
+}
+
+/* Preview mode */
+function togglePreview() {
+  layout.classList.toggle("full");
+}
+
+/* Initial load */
+runCode();
+</script>
+
+</body>
+</html>
